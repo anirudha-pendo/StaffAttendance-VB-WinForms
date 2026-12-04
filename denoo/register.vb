@@ -1,4 +1,6 @@
-﻿Imports System.Data.OleDb
+﻿Imports System.Collections.Generic
+Imports System.Data.OleDb
+Imports Pendo.Desktop
 
 Public Class register
     Dim conn As New OleDb.OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Application.StartupPath & "\denoo.accdb")
@@ -27,6 +29,7 @@ Public Class register
     End Sub
 
     Sub save()
+        Dim registered As Boolean = False
         Try
             'check if there is a user in the database
             Dim level As String
@@ -51,15 +54,32 @@ Public Class register
 
             i = cmd.ExecuteNonQuery
             If i > 0 Then
+                registered = True
+                'Pendo: the account was written to the users table (the first account becomes admin)
+                PendoSdk.Track("account_registered", New Dictionary(Of String, Object) From {
+                    {"level", level},
+                    {"is_first_account", level = "admin"}
+                })
                 MsgBox("Registration successful!", MsgBoxStyle.OkOnly, "Success")
                 login.Show()
                 Me.Hide()
                 conn.Close()
             Else
+                'Pendo: the users insert didn't write a row
+                PendoSdk.Track("account_registration_failed", New Dictionary(Of String, Object) From {
+                    {"failure_reason", "no_rows_inserted"}
+                })
                 MsgBox("Registration Error!", vbCritical)
                 conn.Close()
             End If
         Catch ex As Exception
+            If Not registered Then
+                'Pendo: registration stopped on an exception before the account was written
+                PendoSdk.Track("account_registration_failed", New Dictionary(Of String, Object) From {
+                    {"failure_reason", "exception"},
+                    {"error_type", ex.GetType().Name}
+                })
+            End If
             MsgBox(ex.Message)
             conn.Close()
         End Try
