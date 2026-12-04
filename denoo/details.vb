@@ -1,4 +1,6 @@
-﻿Imports System.Data.OleDb
+﻿Imports System.Collections.Generic
+Imports System.Data.OleDb
+Imports Pendo.Desktop
 
 Public Class details
     Public Property email As String
@@ -27,6 +29,16 @@ Public Class details
 
             i = cmd.ExecuteNonQuery
             If i > 0 Then
+                'Pendo: the staff profile was written to the details table (no name, phone, ID number, or email)
+                Dim detailsProperties As New Dictionary(Of String, Object) From {
+                    {"staff_status", txtstatus.Text},
+                    {"gender", txtgender.Text}
+                }
+                Dim staffAge As Integer
+                If Integer.TryParse(txtage.Text, staffAge) Then
+                    detailsProperties.Add("age", staffAge)
+                End If
+                PendoSdk.Track("staff_details_saved", detailsProperties)
                 MsgBox("Registration successful!", MsgBoxStyle.OkOnly, "Success")
                 conn.Close()
                 Dim OBJ As New homepage
