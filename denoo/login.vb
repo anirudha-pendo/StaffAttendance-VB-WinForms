@@ -1,5 +1,6 @@
 ﻿Imports System.Data.OleDb
 Imports System.IO
+Imports Pendo.Desktop
 
 Public Class login
     Public Property department As String
@@ -43,6 +44,7 @@ Public Class login
                 If staffdepartment IsNot Nothing AndAlso Not IsDBNull(staffdepartment) Then
                     department = staffdepartment.ToString
                 End If
+                PendoSdk.Identify(email, visitorMetadata:=New Dictionary(Of String, Object) From {{"email", email}, {"level", administrator}, {"department", department}})
                 MsgBox("Login success!", vbInformation)
                 'check if user is an admin
                 If administrator = "admin" Then

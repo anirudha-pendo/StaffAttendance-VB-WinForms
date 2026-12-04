@@ -1,5 +1,6 @@
 ﻿Imports System.Data.OleDb
 Imports System.IO
+Imports Pendo.Desktop
 
 Public Class homepage
     Public Property email As String
@@ -60,6 +61,7 @@ Public Class homepage
     End Sub
 
     Private Sub cmdlogout_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles cmdlogout.Click
+        PendoSdk.ClearSession()
         Me.Close()
     End Sub
 
