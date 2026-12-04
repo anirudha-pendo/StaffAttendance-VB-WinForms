@@ -2,6 +2,7 @@
 Imports System.IO
 
 Public Class login
+    Public Property department As String
     Dim conn As New OleDb.OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Application.StartupPath & "\denoo.accdb")
     Dim dr As OleDbDataReader
     Private Sub cmdregister_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles cmdregister.Click
@@ -34,6 +35,14 @@ Public Class login
                 email = dr("email")
                 password = dr("password")
                 Dim administrator As String = dr("Level")
+                Dim dep As New OleDb.OleDbCommand("select Department from job where EmailAddress=@email", conn)
+                dep.Parameters.Clear()
+                dep.Parameters.AddWithValue("@email", txtemail.Text)
+                Dim staffdepartment = dep.ExecuteScalar
+                department = ""
+                If staffdepartment IsNot Nothing AndAlso Not IsDBNull(staffdepartment) Then
+                    department = staffdepartment.ToString
+                End If
                 MsgBox("Login success!", vbInformation)
                 'check if user is an admin
                 If administrator = "admin" Then
